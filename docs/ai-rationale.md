@@ -1,5 +1,7 @@
-# Why AI, and what I would improve
+# AI coaching draft
 
-A score says how the month went; it does not tell the employee what to do next. I used AI to turn a rough manager comment into one editable, concrete coaching action. The manager remains responsible for the final feedback, and AI never sets scores, makes employment decisions, or saves a review.
+The manager picks a coaching focus and supplies a fictional observation. Groq drafts two editable parts: employee-facing feedback, and a practical action with a way to check progress. The service sends the chosen metric’s label and a redacted fictional comment, not numerical ratings, identities, or review history. The manager can edit the source, dismiss the draft, or copy it into the review for further editing. Only Save monthly review persists anything. Employees see only the final saved review.
 
-With more time I would evaluate suggestions against anonymised examples for specificity, factual grounding and bias, and add redaction previews, an audit trail and production SSO.
+The model is instructed not to invent examples, score or rank an employee, or make employment decisions. Managers must still check the output against their observations. Review can be saved manually when the provider fails or rate-limits.
+
+Before any real-data use: evaluate specificity, unsupported claims and bias on anonymised examples; add production login, team permissions, and change history. Never enter real employee information in this demo.
