@@ -95,14 +95,34 @@ function ManagerMetrics({rows,name,loading}){
  </ConfigProvider>
  </section>;
 }
+function EmployeeReviewTimeline({rows}){
+ const currentYear=String(new Date().getUTCFullYear());
+ const years=[...new Set([currentYear,...rows.map(r=>r.review_month.slice(0,4))])].sort().reverse();
+ const [selectedYear,setYear]=useState(''),[selectedMonth,setMonth]=useState('');
+ const year=selectedYear||rows[0]?.review_month.slice(0,4)||currentYear;
+ const matches=rows.filter(r=>r.review_month.startsWith(year+'-'));
+ const byMonth=new Map(matches.map(r=>[r.review_month.slice(0,7),r]));
+ const lookup=Array.from({length:12},(_,i)=>{
+   const key=year+'-'+String(i+1).padStart(2,'0'), row=byMonth.get(key);
+   return {key,label:formatMonth(key).slice(0,3),row,output_quality:row?.output_quality??null,attendance:row?.attendance??null,teamwork:row?.teamwork??null};
+ });
+ const visible=selectedMonth?matches.filter(r=>r.review_month.startsWith(selectedMonth)):matches;
+ return <Card className="employee-year-timeline" title="Saved review timeline" extra={<label className="timeline-year-label">Year <select aria-label="Review year" value={year} onChange={e=>{setYear(e.target.value);setMonth('')}}>{years.map(y=><option key={y}>{y}</option>)}</select></label>}>
+   <p className="quiet">January to December · {matches.length} {matches.length===1?'month':'months'} reviewed</p>
+   <div className="timeline-chart-scroll"><div className="timeline-chart-inner"><div role="img" aria-label={'Monthly scores for '+year+'. Months without a saved review have no bars.'}><ResponsiveContainer width="100%" height={215} minWidth={0}><BarChart data={lookup} margin={{left:-20,right:12,top:8,bottom:0}} barGap={2}><CartesianGrid stroke="#e9edf2" vertical={false}/><XAxis dataKey="label" tick={{fontSize:11}} interval={0}/><YAxis domain={[0,5]} ticks={[0,1,2,3,4,5]} tick={{fontSize:11}}/><Tooltip formatter={(v,label)=>[v+' / 5',label]}/>{metrics.map(([key,label,color])=><Bar key={key} dataKey={key} name={label} fill={color} radius={[3,3,0,0]} isAnimationActive={false}/>)}</BarChart></ResponsiveContainer></div>
+   <div className="timeline-months" role="group" aria-label="Filter feedback by month">{lookup.map(m=><button key={m.key} type="button" className={'timeline-month'+(m.row?' has-review':'')} aria-label={formatMonth(m.key)+(m.row?' · review saved':' · no review')} aria-pressed={selectedMonth===m.key} onClick={()=>setMonth(selectedMonth===m.key?'':m.key)}><b>{m.label}</b><span>{m.row?'Saved':'—'}</span></button>)}</div></div></div>
+   <div className="score-legend timeline-chart-legend">{metrics.map(([key,label,color])=><span key={key}><b style={{color}}>●</b> {label}</span>)}<span><b>—</b> No review</span></div>
+   <div className="timeline-feedback-controls"><strong>{selectedMonth?formatMonth(selectedMonth)+' feedback':'Feedback for '+year}</strong>{selectedMonth&&<button type="button" className="secondary" onClick={()=>setMonth('')}>Show all months</button>}</div>
+   {visible.length?<Timeline items={visible.map(r=>({content:<><h3>{formatMonth(r.review_month)}</h3><p>{metrics.map(([key,label])=>label+' '+r[key]+'/5').join(' · ')}</p><p>{r.comment}</p>{r.next_step&&<p><strong>Follow-up plan: </strong>{r.next_step}</p>}</>}))}/>:<p className="quiet">{selectedMonth?'No saved review for this month.':'No saved reviews for this year yet.'}</p>}
+ </Card>;
+}
 function EmployeeDashboard({rows,loading,name}){
- return <ConfigProvider theme={{token:{colorPrimary:'#1677ff',borderRadius:8}}}>
- <section className="employee-insights"><div className="panel-heading"><h2>{name}</h2><Tag color="processing">Employee view</Tag></div>
- {loading?<Card loading aria-label="Loading saved reviews"/>:<>{rows.length?<><Row gutter={[12,12]}>{metrics.map(([k,label,color])=><Col xs={24} sm={8} key={k}><Card><Statistic title={label+' · '+formatMonth(rows[0].review_month)} value={rows[0][k]} suffix="/ 5" styles={{content:{color}}}/></Card></Col>)}</Row>
- {rows.length>=2&&<Card title="Score trend · saved reviews"><ScoreTrend rows={rows}/></Card>}
- <Card title="Saved review timeline"><Timeline items={rows.map(r=>({content:<><h3>{formatMonth(r.review_month)}</h3><p>{metrics.map(([k,label])=>label+' '+r[k]+'/5').join(' · ')}</p><p>{r.comment}</p>{r.next_step&&<p><strong>Next step: </strong>{r.next_step}</p>}</>}))}/></Card></>:<Card title="Saved review timeline">No saved reviews yet for this employee in this demo workspace.</Card>}
- {name==='Om Malik'&&rows.length<2&&<Card title="Sample trend" extra={<Tag color="gold">Illustrative data</Tag>}><p>Examples only. These are not saved reviews.</p><ScoreTrend rows={samples}/><ol>{samples.map(r=><li key={r.review_month}>{formatMonth(r.review_month)}: {metrics.map(([k,label])=>label+' '+r[k]+'/5').join(' · ')}</li>)}</ol></Card>}</>}
- </section></ConfigProvider>;
+ return <ConfigProvider theme={{token:{colorPrimary:'#1677ff',borderRadius:8}}}><section className="employee-insights"><div className="panel-heading"><h2>{name}</h2><Tag color="processing">Employee view</Tag></div>
+ {loading?<Card loading aria-label="Loading saved reviews"/>:<>
+ {rows.length>0&&<Row gutter={[12,12]}>{metrics.map(([k,label,color])=><Col xs={24} sm={8} key={k}><Card><Statistic title={label+' · '+formatMonth(rows[0].review_month)} value={rows[0][k]} suffix="/ 5" styles={{content:{color}}}/></Card></Col>)}</Row>}
+ <EmployeeReviewTimeline key={name} rows={rows}/>
+ {name==='Om Malik'&&rows.length<2&&<Card title="Sample trend" extra={<Tag color="gold">Illustrative data</Tag>}><p>Examples only. These are not saved reviews.</p><ScoreTrend rows={samples}/><ol>{samples.map(r=><li key={r.review_month}>{formatMonth(r.review_month)}: {metrics.map(([k,label])=>label+' '+r[k]+'/5').join(' · ')}</li>)}</ol></Card>}
+ </>}</section></ConfigProvider>;
 }
 function App(){
  const [seat,S]=useState(()=>{try{return location.hash==='#dashboard'?JSON.parse(storage.get('cp.seat')||'null'):null}catch{return null}});
