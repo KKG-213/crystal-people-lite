@@ -17,7 +17,7 @@ npm run dev
 npm run build
 ```
 
-Apply the SQL migration in `supabase/migrations` in a new Supabase project. Deploy `supabase/functions/crystal-people` with the gateway JWT check disabled for its demo bootstrap endpoint; the function validates its own short-lived opaque role tokens before any read or write. Add your allowed frontend origin as `CRYSTAL_ALLOWED_ORIGINS` (comma-separated if needed). Set `GROQ_API_KEY` only in Supabase Edge Function Secrets. Optionally set `GROQ_MODEL`; the default is `openai/gpt-oss-20b`.
+Apply the SQL migration in `supabase/migrations` in a new Supabase project. Deploy `supabase/functions/crystal-people` with the gateway JWT check disabled for its demo bootstrap endpoint; the function validates its own short-lived opaque role tokens before any read or write. Add your allowed frontend origin as `CRYSTAL_ALLOWED_ORIGINS` (comma-separated if needed). Set `GROQ_API_KEY` only in Supabase Edge Function Secrets. Optionally set `GROQ_MODEL`; the default is `qwen/qwen3.8-27b`, with GPT-OSS 20B as a fallback.
 
 ## Data and limits
 
