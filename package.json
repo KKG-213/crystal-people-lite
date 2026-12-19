@@ -1,1 +1,1 @@
-{"name":"crystal-people-lite","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build"},"dependencies":{"react":"^19.2.0","react-dom":"^19.2.0"},"devDependencies":{"vite":"^7.0.0"}}
+{"name":"crystal-people-lite","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build"},"dependencies":{"antd":"6.7.4","react":"^19.2.0","react-dom":"^19.2.0","react-is":"19.3.1","recharts":"3.11.3"},"devDependencies":{"vite":"^7.0.0"}}
